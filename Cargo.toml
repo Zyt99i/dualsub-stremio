@@ -1,6 +1,6 @@
 [package]
 name = "dualsub-stremio"
-version = "0.4.0"
+version = "0.4.1"
 edition = "2024"
 description = "Self-hosted, fully customizable 2- and 3-language anti-flicker subtitle merger for Stremio, Nuvio, Jellyfin, and local media libraries"
 license = "MIT"

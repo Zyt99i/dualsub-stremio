@@ -6,7 +6,7 @@ pub mod prefs;
 use axum::{
     Json, Router,
     body::Bytes,
-    extract::{ConnectInfo, Path, Request, State},
+    extract::{ConnectInfo, Path, Query, Request, State},
     http::{HeaderMap, HeaderValue, Method, StatusCode, header},
     middleware::{self, Next},
     response::{Html, IntoResponse, Response},
@@ -1490,22 +1490,44 @@ fn parse_merge_multi_spec(raw: &str) -> Option<Vec<MergeTrackKey>> {
     Some(tracks)
 }
 
+#[derive(Debug, Deserialize, Default)]
+struct MergeQuery {
+    styled: Option<String>,
+}
+
+fn parse_styled_override(raw: Option<&str>, default_val: bool) -> bool {
+    match raw.map(str::trim) {
+        Some("1" | "true" | "TRUE" | "yes") => true,
+        Some("0" | "false" | "FALSE" | "no") => false,
+        _ => default_val,
+    }
+}
+
 async fn merge_srt_multi(
     State(state): State<AppState>,
     Path(spec): Path<String>,
+    Query(q): Query<MergeQuery>,
 ) -> impl IntoResponse {
     let Some(tracks) = parse_merge_multi_spec(&spec) else {
         return (StatusCode::BAD_REQUEST, HeaderMap::new(), String::new());
     };
-    do_merge(state, tracks).await
+    do_merge(state, tracks, q.styled.as_deref()).await
 }
 
-async fn do_merge(state: AppState, tracks: Vec<MergeTrackKey>) -> (StatusCode, HeaderMap, String) {
+async fn do_merge(
+    state: AppState,
+    tracks: Vec<MergeTrackKey>,
+    styled_override: Option<&str>,
+) -> (StatusCode, HeaderMap, String) {
     if !(2..=3).contains(&tracks.len()) {
         return (StatusCode::BAD_REQUEST, HeaderMap::new(), String::new());
     }
     let style = state.prefs.read().await.style.clone();
-    let cache_key: CacheKey = (tracks.clone(), style.fingerprint());
+    let styled_html = parse_styled_override(styled_override, style.stremio_styled_html);
+    let cache_key: CacheKey = (
+        tracks.clone(),
+        format!("{}:s{}", style.fingerprint(), u8::from(styled_html)),
+    );
     {
         let cache = state.cache.read().await;
         if let Some((ts, cached)) = cache.get(&cache_key)
@@ -1554,7 +1576,7 @@ async fn do_merge(state: AppState, tracks: Vec<MergeTrackKey>) -> (StatusCode, H
         .iter()
         .map(|(l, v)| (*l, v.as_slice()))
         .collect();
-    let merged = merger::merge_multi(&slices, style.stremio_styled_html, &style);
+    let merged = merger::merge_multi(&slices, styled_html, &style);
     if merged.is_empty() {
         return (StatusCode::NOT_FOUND, HeaderMap::new(), String::new());
     }

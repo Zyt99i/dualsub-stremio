@@ -1,6 +1,6 @@
 # DualSub Stremio
 
-A fast, self-hosted, **fully customizable 2- and 3-language anti-flicker subtitle addon** for **Stremio**, **Nuvio**, **Jellyfin**, **Plex**, and local media libraries — written in Rust with a pure-OLED web configurator.
+A fast, self-hosted, **fully customizable 2- and 3-language anti-flicker subtitle addon** for **Stremio**, **Nuvio**, **Kodi**, **Jellyfin**, **Plex**, and local media libraries — written in Rust with a pure-OLED web configurator.
 
 Runs 100% locally with **zero API keys required** (using free OpenSubtitles v3 feeds out of the box), with optional support for OpenSubtitles.com, SubDL, and SubSource API keys for deeper coverage.
 
@@ -55,6 +55,17 @@ cargo run --release
    - Copy `http://<your-host>:8891/manifest.json` (tracks whatever you save as defaults in `/configure`) and paste it into Stremio → Addons → **+ Add Addon**.
 
 > **Note for TVs / phones on your LAN:** Set `DUALSUB_BIND_ADDRS=127.0.0.1:8891,<YOUR_LAN_IP>:8891` (and `DUALSUB_PUBLIC_BASE=http://<YOUR_LAN_IP>:8891` if behind a proxy) so devices on your home network can fetch the merged `.srt` files.
+
+## Installing in Kodi (Matrix / Nexus / Omega)
+
+A ready-to-install Kodi subtitle addon (`service.subtitles.dualsub`) is included in [`kodi/service.subtitles.dualsub`](kodi/service.subtitles.dualsub) and attached as a `.zip` on each GitHub Release.
+
+1. Download **`service.subtitles.dualsub-0.4.1.zip`** from the [Releases](https://github.com/Zyt99i/dualsub-stremio/releases) page (or zip the `kodi/service.subtitles.dualsub/` folder).
+2. In Kodi: **Add-ons → Install from zip file** → select `service.subtitles.dualsub-0.4.1.zip`.
+3. Open **Add-ons → My add-ons → Subtitles → DualSub (Self-Hosted) → Configure**:
+   - Set **Server URL** to your DualSub server (e.g. `http://192.168.1.10:8891`).
+   - Optionally set **Custom language combos** (e.g. `fi+ar,en+ar` or `fi+en+ar`), or leave blank to use your `/configure` defaults.
+   - Leave **Colored HTML subtitle styling** enabled for crisp colored top/middle/bottom lines in Kodi (`?styled=1`).
 
 ## Custom Stateless URLs
 
