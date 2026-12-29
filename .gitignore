@@ -1,0 +1,7 @@
+/target
+/data
+.env
+*.tmp
+.DS_Store
+__pycache__/
+*.pyc

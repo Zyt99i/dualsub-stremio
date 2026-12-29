@@ -1,0 +1,37 @@
+# Network binding (comma-separated ip:port pairs)
+# Use 127.0.0.1:8891 for local only, or add your LAN IP (e.g. 127.0.0.1:8891,192.168.1.10:8891)
+DUALSUB_BIND_ADDRS=127.0.0.1:8891
+
+# Optional public/LAN base URL used inside manifest and merged SRT links.
+# If unset, automatically derived from the request Host header.
+# DUALSUB_PUBLIC_BASE=http://192.168.1.10:8891
+
+# Default 2- or 3-language combinations (comma-separated, up to 4 combos)
+# Editable live at http://<host>:8891/configure
+DUALSUB_DEFAULT_COMBOS=en+ar,fi+ar
+
+# Addon identity shown in Stremio / Nuvio
+DUALSUB_ADDON_NAME=DualSub
+DUALSUB_ADDON_ID=community.dualsub.local
+
+# Storage paths (defaults: ./data/cache and ./data/prefs.json)
+# DUALSUB_CACHE_DIR=./data/cache
+# DUALSUB_PREFS_PATH=./data/prefs.json
+
+# Optional local media library watcher (Jellyfin / Plex / Emby / HolyArrs / Bazarr)
+# Automatically merges downloaded .srt files into Dual/Triple SRTs next to each video
+# DUALSUB_LIBRARY_DIRS=/media/movies,/media/tv
+
+# Access control
+# By default only loopback, RFC1918 LAN (10/8, 172.16/12, 192.168/16), and Tailscale (100.64/10) are allowed.
+# Set DUALSUB_ALLOW_REMOTE=1 only if serving behind an authenticated reverse proxy.
+DUALSUB_ALLOW_REMOTE=0
+# Extra allowed Host headers when behind a custom domain / reverse proxy (comma-separated)
+# DUALSUB_ALLOWED_HOSTS=dualsub.example.com
+
+# Optional extra subtitle providers (addon works 100% free without any API keys via OpenSubtitles v3)
+# OSCOM_API_KEY=
+# OSCOM_USER=
+# OSCOM_PASS=
+# SUBDL_API_KEY=
+# SUBSOURCE_API_KEY=

@@ -1,0 +1,18 @@
+services:
+  dualsub-stremio:
+    build: .
+    container_name: dualsub-stremio
+    restart: unless-stopped
+    ports:
+      # Change to your LAN IP (e.g. 192.168.1.10:8891:8891) if accessing from TV/tablet on your LAN
+      - "127.0.0.1:8891:8891"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/data
+      # Optional: mount your local media folders and set DUALSUB_LIBRARY_DIRS=/media/movies,/media/tv
+      # - /path/to/movies:/media/movies
+      # - /path/to/tv:/media/tv
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m

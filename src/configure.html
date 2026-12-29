@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>DualSub · Fully Customizable Subtitle Addon</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-2: #121212;
+      --border: #202020;
+      --text: #b2b2b2;
+      --muted: #767676;
+      --accent: #a69560;
+      --ok: #6f9a78;
+      --err: #a86c6c;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    main { max-width: 820px; margin: 0 auto; padding: 20px 16px 56px; }
+    h1 { font-size: 1.25rem; font-weight: 600; margin: 0 0 4px; color: #c4c4c4; }
+    h2 { font-size: 0.96rem; font-weight: 600; margin: 0 0 10px; color: #b8b8b8; }
+    p.sub { margin: 0 0 18px; color: var(--muted); font-size: 0.88rem; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 16px; margin-bottom: 14px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 0.8rem; color: var(--muted); }
+    .presets button, .btn {
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 7px;
+      padding: 7px 11px; font-size: 0.85rem; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center;
+    }
+    .presets button:hover, .btn:hover { border-color: #3a3a3a; }
+    .btn.primary { border-color: var(--accent); color: #cbb980; }
+    .btn.ok { border-color: var(--ok); color: #8ab893; }
+    select, input[type="number"], input[type="text"] {
+      background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 7px;
+      padding: 7px 9px; font-size: 0.86rem;
+    }
+    input[type="color"] {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 6px; width: 44px; height: 32px; padding: 2px; cursor: pointer;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 10px; font-size: 0.84rem;
+    }
+    .chip .tag { color: var(--accent); font-weight: 600; }
+    .chip .x {
+      background: none; border: none; color: var(--muted); cursor: pointer;
+      padding: 0 2px; font-size: 1rem; line-height: 1;
+    }
+    .chip .x:hover { color: var(--err); }
+    .urlbox {
+      width: 100%; background: var(--bg); color: #9c9c9c;
+      border: 1px solid var(--border); border-radius: 7px;
+      padding: 8px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem; margin-top: 6px;
+    }
+    .preview {
+      background: #050505; border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px; text-align: center;
+      margin-top: 10px; line-height: 1.45;
+    }
+    .hint { color: var(--muted); font-size: 0.8rem; margin-top: 6px; }
+    .status { font-size: 0.84rem; margin-left: 8px; color: var(--muted); }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
+    label.chk { display: inline-flex; align-items: center; gap: 7px; font-size: 0.85rem; cursor: pointer; }
+    .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+    .stat { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+    .stat b { display: block; font-size: 0.95rem; color: #bdbdbd; }
+    .stat span { font-size: 0.78rem; color: var(--muted); }
+    ul.recent { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>DualSub · Self-Hosted 2 &amp; 3-Language Subtitle Addon</h1>
+  <p class="sub">Fully customizable anti-flicker subtitle merger for Stremio, Nuvio, and local media libraries.</p>
+
+  <section class="card">
+    <h2>Quick Presets</h2>
+    <div class="row presets">
+      <button type="button" onclick="applyPreset('en+ar,fi+ar')">ENG+AR &amp; FIN+AR</button>
+      <button type="button" onclick="applyPreset('fi+ar')">FIN + AR</button>
+      <button type="button" onclick="applyPreset('en+ar')">ENG + AR</button>
+      <button type="button" onclick="applyPreset('en+es')">ENG + SPA</button>
+      <button type="button" onclick="applyPreset('fi+en+ar')">Triple FIN+ENG+AR</button>
+      <button type="button" onclick="applyPreset('en+fr+ar')">Triple ENG+FRE+AR</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Add Custom 2- or 3-Language Combination</h2>
+    <div class="row">
+      <select id="l1" aria-label="Top language"></select>
+      <span>+</span>
+      <select id="l2" aria-label="Second language"></select>
+      <span>+</span>
+      <select id="l3" aria-label="Optional third language"></select>
+      <button type="button" class="btn" onclick="addCombo('both')">Add to Both</button>
+      <button type="button" class="btn" onclick="addCombo('stremio')">Stremio only</button>
+      <button type="button" class="btn" onclick="addCombo('library')">Library only</button>
+    </div>
+    <p class="hint">Pick 2 languages (leave 3rd as None) or 3 languages. Order sets top → middle → bottom display. Max 4 combos per list.</p>
+  </section>
+
+  <section class="card">
+    <h2>Stremio / Nuvio Addon</h2>
+    <div id="stremio-chips" class="chips"></div>
+    <div class="row" style="margin-top:8px;gap:14px">
+      <label class="chk">Results per combo:
+        <input id="pairs-count" type="number" min="1" max="5" value="3" style="width:62px" />
+      </label>
+      <label class="chk">Auto fallback when primary missing:
+        <select id="fallback-sel"></select>
+      </label>
+    </div>
+    <div style="margin-top:12px">
+      <div class="row" style="justify-content:space-between">
+        <span class="hint" style="margin:0">Custom per-URL Manifest (stateless, shareable across devices):</span>
+        <div class="row">
+          <a id="stremio-install" class="btn primary" href="#">Install in Stremio</a>
+          <button type="button" class="btn" onclick="copyUrl('custom-url')">Copy URL</button>
+        </div>
+      </div>
+      <input id="custom-url" class="urlbox" readonly />
+      <div class="row" style="justify-content:space-between;margin-top:8px">
+        <span class="hint" style="margin:0">Default Manifest (uses saved server defaults):</span>
+        <button type="button" class="btn" onclick="copyUrl('default-url')">Copy URL</button>
+      </div>
+      <input id="default-url" class="urlbox" readonly />
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Appearance, Sync &amp; Anti-Flicker</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="c-top">Top track color</label>
+        <div class="row"><input id="c-top" type="color" value="#FFE57F" onchange="renderPreview()" /><span id="c-top-hex" class="hint" style="margin:0">#FFE57F</span></div>
+      </div>
+      <div class="field">
+        <label for="c-mid">Middle track color (3-way)</label>
+        <div class="row"><input id="c-mid" type="color" value="#A7D8FF" onchange="renderPreview()" /><span id="c-mid-hex" class="hint" style="margin:0">#A7D8FF</span></div>
+      </div>
+      <div class="field">
+        <label for="c-bot">Bottom track color</label>
+        <div class="row"><input id="c-bot" type="color" value="#FFFFFF" onchange="renderPreview()" /><span id="c-bot-hex" class="hint" style="margin:0">#FFFFFF</span></div>
+      </div>
+      <div class="field">
+        <label for="sz-ltr">LTR font size (9–28)</label>
+        <input id="sz-ltr" type="number" min="9" max="28" value="13" onchange="renderPreview()" />
+      </div>
+      <div class="field">
+        <label for="sz-rtl">RTL font size (9–28)</label>
+        <input id="sz-rtl" type="number" min="9" max="28" value="14" onchange="renderPreview()" />
+      </div>
+      <div class="field">
+        <label for="t-snap">Boundary snap (ms, 0–1500)</label>
+        <input id="t-snap" type="number" min="0" max="1500" step="50" value="550" />
+      </div>
+      <div class="field">
+        <label for="t-read">Min dwell time (ms, 500–4000)</label>
+        <input id="t-read" type="number" min="500" max="4000" step="100" value="1900" />
+      </div>
+      <div class="field">
+        <label for="t-sliver">Sliver absorb (ms, 0–1500)</label>
+        <input id="t-sliver" type="number" min="0" max="1500" step="50" value="650" />
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px;gap:14px">
+      <label class="chk"><input id="opt-affine" type="checkbox" checked /> Affine FPS &amp; offset sync (25 ↔ 23.976 fps)</label>
+      <label class="chk"><input id="opt-ads" type="checkbox" checked /> Strip provider ad banners</label>
+      <label class="chk"><input id="opt-compact" type="checkbox" checked /> Compact single-speaker wraps</label>
+      <label class="chk"><input id="opt-stremio-html" type="checkbox" /> Styled HTML tags in Stremio SRT (off = plain Unicode for ExoPlayer/Nuvio)</label>
+      <label class="chk"><input id="opt-lib-html" type="checkbox" checked /> Styled HTML tags in Library SRT (mpv / Jellyfin / Kodi)</label>
+    </div>
+    <div id="sub-preview" class="preview"></div>
+  </section>
+
+  <section class="card">
+    <h2>Local Media Library Auto-Merger (Optional)</h2>
+    <p class="hint" style="margin-top:0">Set <code>DUALSUB_LIBRARY_DIRS=/path/to/movies,/path/to/tv</code> in your environment or Docker Compose to auto-merge local SRTs.</p>
+    <div class="row" style="margin-bottom:8px;gap:16px">
+      <label class="chk"><input id="lib-enabled" type="checkbox" checked /> Auto-watch configured library folders</label>
+    </div>
+    <div id="library-chips" class="chips"></div>
+    <div class="meta">
+      <div class="stat"><b id="st-roots">None</b><span>Watched folders</span></div>
+      <div class="stat"><b id="st-videos">0</b><span>Videos scanned</span></div>
+      <div class="stat"><b id="st-total">0</b><span>Merged SRTs generated</span></div>
+      <div class="stat"><b id="st-last">Idle</b><span>Last scan</span></div>
+    </div>
+    <ul id="recent-list" class="recent"></ul>
+  </section>
+
+  <div class="row">
+    <button type="button" class="btn primary" onclick="savePrefs()">Save Defaults</button>
+    <button type="button" class="btn ok" onclick="scanNow()">Scan Library Now</button>
+    <span id="msg" class="status"></span>
+  </div>
+</main>
+<script>
+let langs = [];
+let state = {
+  stremio_combos: [["en","ar"],["fi","ar"]],
+  stremio_pairs_per_combo: 3,
+  fallback_combo: ["en","ar"],
+  library_enabled: true,
+  library_combos: [["en","ar"],["fi","ar"]],
+  style: {
+    top_color: "#FFE57F", mid_color: "#A7D8FF", bottom_color: "#FFFFFF",
+    ltr_font_size: 13, rtl_font_size: 14,
+    stremio_styled_html: false, library_styled_html: true,
+    affine_sync: true, strip_ads: true, compact_lines: true,
+    snap_ms: 550, min_read_ms: 1900, absorb_sliver_ms: 650
+  },
+  public_base: location.origin
+};
+
+function langName(code) {
+  const f = langs.find(l => l.code === code);
+  return f ? `${f.code.toUpperCase()} (${f.name})` : code.toUpperCase();
+}
+function comboSlug(c) { return c.join("+"); }
+function comboLabel(c) { return (c.length === 3 ? "Triple " : "Dual ") + c.map(x => x.toUpperCase()).join("+"); }
+
+function renderChips(elId, list, key) {
+  const el = document.getElementById(elId);
+  el.textContent = "";
+  list.forEach((c, idx) => {
+    const chip = document.createElement("span");
+    chip.className = "chip";
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = comboLabel(c);
+    const desc = document.createElement("span");
+    desc.textContent = c.map(langName).join(" · ");
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "x"; btn.textContent = "×";
+    btn.onclick = () => {
+      if (state[key].length <= 1) return setMsg("Keep at least 1 combination", true);
+      state[key].splice(idx, 1);
+      render();
+    };
+    chip.append(tag, desc, btn);
+    el.appendChild(chip);
+  });
+}
+
+function renderPreview() {
+  const topC = document.getElementById("c-top").value.toUpperCase();
+  const midC = document.getElementById("c-mid").value.toUpperCase();
+  const botC = document.getElementById("c-bot").value.toUpperCase();
+  document.getElementById("c-top-hex").textContent = topC;
+  document.getElementById("c-mid-hex").textContent = midC;
+  document.getElementById("c-bot-hex").textContent = botC;
+  const ltrSz = parseInt(document.getElementById("sz-ltr").value || "13", 10);
+  const rtlSz = parseInt(document.getElementById("sz-rtl").value || "14", 10);
+  const pv = document.getElementById("sub-preview");
+  pv.textContent = "";
+  const lines = [
+    { text: "Top track · Hei maailma", color: topC, size: ltrSz, dir: "ltr" },
+    { text: "Middle track (3-way) · Hello world", color: midC, size: ltrSz, dir: "ltr" },
+    { text: "السطر السفلي · مرحبا بالعالم", color: botC, size: rtlSz, dir: "rtl" }
+  ];
+  lines.forEach(l => {
+    const div = document.createElement("div");
+    div.textContent = l.text;
+    div.style.color = l.color;
+    div.style.fontSize = Math.max(11, l.size) + "px";
+    div.dir = l.dir;
+    pv.appendChild(div);
+  });
+}
+
+function render() {
+  renderChips("stremio-chips", state.stremio_combos, "stremio_combos");
+  renderChips("library-chips", state.library_combos, "library_combos");
+  document.getElementById("pairs-count").value = state.stremio_pairs_per_combo;
+  document.getElementById("lib-enabled").checked = state.library_enabled;
+  const s = state.style;
+  document.getElementById("c-top").value = s.top_color;
+  document.getElementById("c-mid").value = s.mid_color;
+  document.getElementById("c-bot").value = s.bottom_color;
+  document.getElementById("sz-ltr").value = s.ltr_font_size;
+  document.getElementById("sz-rtl").value = s.rtl_font_size;
+  document.getElementById("t-snap").value = s.snap_ms;
+  document.getElementById("t-read").value = s.min_read_ms;
+  document.getElementById("t-sliver").value = s.absorb_sliver_ms;
+  document.getElementById("opt-affine").checked = s.affine_sync;
+  document.getElementById("opt-ads").checked = s.strip_ads;
+  document.getElementById("opt-compact").checked = s.compact_lines;
+  document.getElementById("opt-stremio-html").checked = s.stremio_styled_html;
+  document.getElementById("opt-lib-html").checked = s.library_styled_html;
+
+  const fbSel = document.getElementById("fallback-sel");
+  fbSel.value = state.fallback_combo ? comboSlug(state.fallback_combo) : "";
+
+  const base = (state.public_base || location.origin).replace(/\/$/, "");
+  const spec = state.stremio_combos.map(comboSlug).join(",");
+  const customManifest = `${base}/c/${spec}/manifest.json`;
+  document.getElementById("custom-url").value = customManifest;
+  document.getElementById("default-url").value = `${base}/manifest.json`;
+  document.getElementById("stremio-install").href = customManifest.replace(/^https?:\/\//, "stremio://");
+  renderPreview();
+}
+
+function applyPreset(spec) {
+  const parsed = spec.split(",").map(s => s.split("+"));
+  state.stremio_combos = parsed.map(x => [...x]);
+  state.library_combos = parsed.map(x => [...x]);
+  render();
+  setMsg("Preset loaded — click Save Defaults to persist");
+}
+
+function addCombo(target) {
+  const l1 = document.getElementById("l1").value;
+  const l2 = document.getElementById("l2").value;
+  const l3 = document.getElementById("l3").value;
+  const combo = l3 ? [l1, l2, l3] : [l1, l2];
+  if (new Set(combo).size !== combo.length) return setMsg("Pick distinct languages", true);
+  const keys = target === "both" ? ["stremio_combos", "library_combos"] : [target + "_combos"];
+  for (const k of keys) {
+    if (state[k].some(c => comboSlug(c) === comboSlug(combo))) continue;
+    if (state[k].length >= 4) return setMsg("Max 4 combinations per list", true);
+    state[k].push([...combo]);
+  }
+  render();
+  setMsg(`Added ${comboLabel(combo)} — click Save Defaults to persist`);
+}
+
+function setMsg(text, isErr = false) {
+  const m = document.getElementById("msg");
+  m.textContent = text;
+  m.className = "status " + (isErr ? "err" : "ok");
+}
+
+async function copyUrl(id) {
+  const v = document.getElementById(id).value;
+  try { await navigator.clipboard.writeText(v); setMsg("Copied manifest URL"); }
+  catch { document.getElementById(id).select(); document.execCommand("copy"); setMsg("Copied manifest URL"); }
+}
+
+function updateLibraryStatus(lib) {
+  if (!lib) return;
+  document.getElementById("st-roots").textContent = (lib.roots && lib.roots.length) ? lib.roots.join(", ") : "None";
+  document.getElementById("st-videos").textContent = lib.videos_seen ?? 0;
+  document.getElementById("st-total").textContent = lib.generated_total ?? 0;
+  document.getElementById("st-last").textContent = lib.last_scan_unix ? new Date(lib.last_scan_unix * 1000).toLocaleTimeString() : "Idle";
+  const ul = document.getElementById("recent-list");
+  ul.textContent = "";
+  (lib.recent_outputs || []).slice(0, 8).forEach(item => {
+    const li = document.createElement("li");
+    li.textContent = item;
+    ul.appendChild(li);
+  });
+}
+
+async function savePrefs() {
+  const fbVal = document.getElementById("fallback-sel").value;
+  const payload = {
+    stremio_combos: state.stremio_combos,
+    stremio_pairs_per_combo: Math.max(1, Math.min(5, parseInt(document.getElementById("pairs-count").value || "3", 10))),
+    fallback_combo: fbVal ? fbVal.split("+") : null,
+    library_enabled: document.getElementById("lib-enabled").checked,
+    library_combos: state.library_combos,
+    style: {
+      top_color: document.getElementById("c-top").value,
+      mid_color: document.getElementById("c-mid").value,
+      bottom_color: document.getElementById("c-bot").value,
+      ltr_font_size: parseInt(document.getElementById("sz-ltr").value || "13", 10),
+      rtl_font_size: parseInt(document.getElementById("sz-rtl").value || "14", 10),
+      stremio_styled_html: document.getElementById("opt-stremio-html").checked,
+      library_styled_html: document.getElementById("opt-lib-html").checked,
+      affine_sync: document.getElementById("opt-affine").checked,
+      strip_ads: document.getElementById("opt-ads").checked,
+      compact_lines: document.getElementById("opt-compact").checked,
+      snap_ms: parseInt(document.getElementById("t-snap").value || "550", 10),
+      min_read_ms: parseInt(document.getElementById("t-read").value || "1900", 10),
+      absorb_sliver_ms: parseInt(document.getElementById("t-sliver").value || "650", 10)
+    }
+  };
+  const r = await fetch("/api/prefs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  if (!r.ok) return setMsg("Save failed: " + await r.text(), true);
+  const data = await r.json();
+  state = { ...data.prefs, public_base: data.public_base || location.origin };
+  updateLibraryStatus(data.library);
+  render();
+  setMsg("Saved! Active immediately.");
+}
+
+async function scanNow() {
+  const r = await fetch("/api/library/scan", { method: "POST" });
+  if (!r.ok) return setMsg("Scan trigger failed", true);
+  setMsg("Library scan triggered");
+  setTimeout(load, 1000);
+}
+
+async function load() {
+  const r = await fetch("/api/prefs");
+  const data = await r.json();
+  langs = data.languages || [];
+  state = { ...data.prefs, public_base: data.public_base || location.origin };
+  const s1 = document.getElementById("l1"), s2 = document.getElementById("l2"), s3 = document.getElementById("l3");
+  if (!s1.options.length) {
+    s3.appendChild(new Option("None (2 languages)", ""));
+    langs.forEach(l => {
+      const label = `${l.name} (${l.code})`;
+      s1.appendChild(new Option(label, l.code));
+      s2.appendChild(new Option(label, l.code));
+      s3.appendChild(new Option(label, l.code));
+    });
+    s1.value = "fi"; s2.value = "en"; s3.value = "ar";
+  }
+  const fb = document.getElementById("fallback-sel");
+  if (!fb.options.length) {
+    [
+      ["", "Off (no fallback)"],
+      ["en+ar", "Dual ENG+AR"],
+      ["en+es", "Dual ENG+SPA"],
+      ["en+fr", "Dual ENG+FRE"],
+      ["en+de", "Dual ENG+GER"],
+      ["en+tr", "Dual ENG+TUR"]
+    ].forEach(([v, t]) => fb.appendChild(new Option(t, v)));
+  }
+  updateLibraryStatus(data.library);
+  render();
+}
+load();
+</script>
+</body>
+</html>
